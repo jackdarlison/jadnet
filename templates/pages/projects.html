@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Projects{% endblock title %}
+
+{% block content %}
+
+
+<div class="prose md:prose-lg">
+    <h1> Projects. </h1>
+
+    <h2> Games. </h2>
+
+    <div class="carousel w-full py-6">
+
+        <div id="game-slide1" class="carousel-item relative w-full bg-neutral rounded-2xl">
+            <div class="w-[70%] mx-auto py-6 flex flex-col justify-between h-full">
+                <h1 class="text-neutral-content">Asteroids</h1>
+                <p class="text-neutral-content">My take on the classic arcade game.</p>
+                <a class="btn btn-accent mt-auto mb-2 w-fit" href="/projects/asteroids">Play Now!</a>
+            </div>
+            <div
+                class="absolute left-3 md:left-5 right-3 md:right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
+                <a href="#game-slide3" class="btn btn-sm md:btn-md btn-circle">❮</a>
+                <a href="#game-slide2" class="btn btn-sm md:btn-md btn-circle">❯</a>
+            </div>
+        </div>
+
+        <div id="game-slide2" class="carousel-item relative w-full bg-neutral rounded-2xl">
+            <div class="w-[70%] mx-auto py-6 flex flex-col justify-between h-full">
+                <h1 class="text-neutral-content">Temporal Engineer</h1>
+                <p class="text-neutral-content">A space themed defence game created for a 48 hour game jam.</p>
+                <a class="btn btn-accent mt-auto mb-2 w-fit" href="https://joshpattman.itch.io/temporal-engineer"
+                    target="_blank">Play on Itch.io!</a>
+            </div>
+            <div
+                class="absolute left-3 md:left-5 right-3 md:right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
+                <a href="#game-slide1" class="btn btn-sm md:btn-md btn-circle">❮</a>
+                <a href="#game-slide3" class="btn btn-sm md:btn-md btn-circle">❯</a>
+            </div>
+        </div>
+
+        <div id="game-slide3" class="carousel-item relative w-full bg-neutral rounded-2xl">
+            <div class="w-[70%] mx-auto py-6">
+                <h1 class="text-neutral-content">Come Back Later!</h1>
+                <p class="text-neutral-content">More games coming soon.</p>
+            </div>
+            <div
+                class="absolute left-3 md:left-5 right-3 md:right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
+                <a href="#game-slide2" class="btn btn-sm md:btn-md btn-circle">❮</a>
+                <a href="#game-slide1" class="btn btn-sm md:btn-md btn-circle">❯</a>
+            </div>
+        </div>
+    </div>
+
+    <h2> Simulations. </h2>
+
+    <div class="carousel w-full py-6">
+
+        <div id="sim-slide1" class="carousel-item relative w-full bg-neutral rounded-2xl">
+            <div class="w-[70%] mx-auto py-6 flex flex-col justify-between h-full">
+                <h1 class="text-neutral-content">Cellular Automaton</h1>
+                <p class="text-neutral-content">An interactive and configurable cellular automata simulation.</p>
+                <a class="btn btn-accent mt-auto mb-2 w-fit" href="/projects/cellular_automaton">Play Now!</a>
+            </div>
+            <div
+                class="absolute left-3 md:left-5 right-3 md:right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
+                <a href="#sim-slide2" class="btn btn-sm md:btn-md btn-circle">❮</a>
+                <a href="#sim-slide2" class="btn btn-sm md:btn-md btn-circle">❯</a>
+            </div>
+        </div>
+
+        <div id="sim-slide2" class="carousel-item relative w-full bg-neutral rounded-2xl">
+            <div class="w-[70%] mx-auto py-6">
+                <h1 class="text-neutral-content">Come Back Later!</h1>
+                <p class="text-neutral-content">Langton's Ant is next.</p>
+            </div>
+            <div
+                class="absolute left-3 md:left-5 right-3 md:right-5 top-1/2 flex -translate-y-1/2 transform justify-between">
+                <a href="#sim-slide1" class="btn btn-sm md:btn-md btn-circle">❮</a>
+                <a href="#sim-slide1" class="btn btn-sm md:btn-md btn-circle">❯</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock content %}

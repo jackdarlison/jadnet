@@ -1,0 +1,23 @@
+
+services:
+  caddy:
+    image: lucaslorentz/caddy-docker-proxy:2.10-alpine
+    ports:
+      - 80:80
+      - 443:443/tcp
+      - 443:443/udp
+    environment:
+      - CADDY_INGRESS_NETWORKS=jadnet
+    networks:
+      - jadnet
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - caddy_data:/data
+    restart: unless-stopped
+
+networks:
+  jadnet:
+    driver: bridge
+
+volumes:
+  caddy_data: {}
