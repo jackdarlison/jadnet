@@ -28,7 +28,7 @@ pub async fn post_list<BR: BlogRepository>(
     let posts = blog_repository.get_posts().await;
     let posts = posts
         .iter()
-        .map(|p| p.clone())
+        .cloned()
         .filter(|m| {
             m.meta
                 .title

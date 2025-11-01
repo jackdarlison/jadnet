@@ -40,10 +40,10 @@ impl FsBlogRepository {
 
         let mut entries = fs::read_dir("content").await?;
         while let Some(entry) = entries.next_entry().await? {
-            if entry.file_type().await?.is_dir() {
-                if let Ok(post) = self.get_post_from_fs(&entry.path()).await {
-                    posts.push(post);
-                }
+            if entry.file_type().await?.is_dir()
+                && let Ok(post) = self.get_post_from_fs(&entry.path()).await
+            {
+                posts.push(post);
             }
         }
 
