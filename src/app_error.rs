@@ -1,7 +1,9 @@
 use askama::Template;
-use axum::{http::StatusCode, response::{Response, Html, IntoResponse}};
+use axum::{
+    http::StatusCode,
+    response::{Html, IntoResponse, Response},
+};
 use tracing::error;
-
 
 #[derive(Debug, thiserror::Error)]
 pub(crate) enum AppError {

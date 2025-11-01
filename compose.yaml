@@ -15,6 +15,14 @@ services:
       - caddy_data:/data
     restart: unless-stopped
 
+  website:
+  image: website
+  networks:
+    - jadnet
+  volumes:
+    - ./content:/content
+  restart: unless-stopped
+
 networks:
   jadnet:
     driver: bridge
