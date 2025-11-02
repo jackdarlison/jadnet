@@ -16,16 +16,25 @@ services:
     restart: unless-stopped
 
   website:
-  image: website
-  networks:
-    - jadnet
-  volumes:
-    - ./content:/content
-  restart: unless-stopped
+    image: ${WEBSITE_IMAGE_TAG}
+    networks:
+      - jadnet
+    labels:
+      caddy: jackdarlison.uk
+      # Uncomment for local development
+      # caddy: localhost
+      # caddy.tls: internal
+      caddy.reverse_proxy: "{{upstreams 80}}"
+    environment:
+      - WEBSITE_LOG_LEVEL=${WEBSITE_LOG_LEVEL}
+      - WEBSITE_ADMIN_KEY=${WEBSITE_ADMIN_KEY}
+    volumes:
+      - ./content:/content
+    restart: unless-stopped
 
 networks:
   jadnet:
-    driver: bridge
+    external: true
 
 volumes:
   caddy_data: {}

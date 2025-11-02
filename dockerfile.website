@@ -36,7 +36,10 @@ RUN npx @tailwindcss/cli -i app.css -o main.css
 FROM ubuntu:24.04
 
 COPY static/ static/
+COPY content/ content/
 COPY --from=css app/main.css static/main.css
 COPY --from=builder target/release/jadnet .
+
+EXPOSE 80
 
 ENTRYPOINT [ "./jadnet" ]

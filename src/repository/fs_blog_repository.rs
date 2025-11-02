@@ -22,8 +22,8 @@ impl BlogRepository for FsBlogRepository {
         self.posts.iter().find(|p| p.slug == slug)
     }
 
-    async fn force_refresh(&mut self) {
-        let _ = self.load_posts().await;
+    async fn force_refresh(&mut self) -> anyhow::Result<()> {
+        self.load_posts().await
     }
 }
 
