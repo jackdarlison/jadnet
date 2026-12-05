@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option 4 · Living paint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  /* ---------- light (time of day): the painter reads these too ---------- */
+  :root, body[data-time="day"] {
+    --sky-top: #8fb8cf; --sky-bot: #f4ead5; --sun: #fff4d6;
+    --h1: #bccbb6; --h2: #93b08c; --h3: #6a9168; --h4: #45704d; --h5: #2b4d37;
+    --card: #fbf6ea; --ink: #2b2b25; --soft: #6a6a5c; --accent: #3e6a4a; --warm: #c9774a;
+  }
+  body[data-time="dusk"] {
+    --sky-top: #6a6597; --sky-bot: #f3b48a; --sun: #ffd9a3;
+    --h1: #c4979a; --h2: #9a7488; --h3: #6c5675; --h4: #463b5b; --h5: #2b2640;
+    --card: #fbf1e6; --ink: #2d2530; --soft: #6e6070; --accent: #6b4a7a; --warm: #d0703f;
+  }
+  body[data-time="night"] {
+    --sky-top: #101b30; --sky-bot: #34466a; --sun: #eef1f8;
+    --h1: #44567a; --h2: #33445f; --h3: #26334b; --h4: #1a2438; --h5: #101828;
+    --card: #1d2535; --ink: #e8e4d8; --soft: #a3a9b5; --accent: #a4c9ab; --warm: #e2ab6c;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: "EB Garamond", Georgia, serif; font-size: 20px; line-height: 1.6;
+    color: var(--ink); background: #f4edde;
+  }
+  canvas.scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+  /* paper grain over everything, one speck per screen pixel */
+  .grain { position: fixed; inset: 0; z-index: 2; pointer-events: none; background-image: var(--grain); background-size: 256px 256px; opacity: .5; mix-blend-mode: multiply; }
+  [data-time="night"] .grain { mix-blend-mode: soft-light; opacity: .6; }
+
+  main {
+    position: relative; z-index: 3; max-width: 700px; margin: 0 auto; padding: 2.5rem 1.25rem;
+    min-height: 100vh; display: flex; flex-direction: column; justify-content: center;
+  }
+
+  /* ---------- the card: a torn sheet of paper ---------- */
+  .card { position: relative; isolation: isolate; padding: 2.5rem 3rem 2rem; }
+  .card::before {
+    content: ""; position: absolute; inset: 0; z-index: -2;
+    background-color: var(--card); background-image: var(--grain); background-size: 256px 256px; background-blend-mode: multiply;
+    filter: url(#deckle) drop-shadow(0 24px 30px rgba(0,0,0,.35));
+  }
+  [data-time="night"] .card::before { background-blend-mode: soft-light; }
+
+  nav { display: flex; gap: 1.6rem; font-size: .9rem; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 1.6rem; }
+  nav a { color: var(--soft); text-decoration: none; position: relative; }
+  nav a:hover { color: var(--accent); }
+  nav a.active { color: var(--ink); --c: var(--accent); }
+  .stroke { position: relative; }
+  .stroke::after {
+    content: ""; position: absolute; z-index: -1; left: -.35em; right: -.45em; bottom: .05em; height: .6em;
+    background: color-mix(in srgb, var(--c, var(--warm)) 38%, transparent);
+    border-radius: 45% 55% 40% 60% / 60% 40% 60% 40%;
+    filter: url(#brush);
+  }
+
+  h1 { font-weight: 600; font-size: 2.7rem; margin: 0; line-height: 1.05; }
+  h1 + p { margin-top: 1.2rem; }
+  a { color: var(--accent); text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+  a:hover { color: var(--warm); }
+  p { margin: 0 0 1rem; }
+  h2 { display: inline-block; font-weight: 600; font-size: 1.35rem; margin: 1.6rem 0 .7rem; }
+
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+  .tile { text-decoration: none; color: var(--ink); display: block; transition: transform .25s; }
+  .tile:hover { transform: translateY(-4px) rotate(-.6deg); }
+  .tile canvas { display: block; width: 100%; aspect-ratio: 180 / 110; }
+  .tile b { display: block; font-weight: 600; margin-top: .35rem; line-height: 1.2; }
+
+  .sign { display: flex; justify-content: space-between; align-items: baseline; margin-top: 1.6rem; font-style: italic; }
+  .sign .links { display: flex; gap: 1.2rem; }
+  .sign .from { color: var(--soft); }
+
+  /* ---------- putting the card away ---------- */
+  .card.closed { visibility: hidden; pointer-events: none; }
+  .card-close {
+    position: absolute; top: .9rem; right: .9rem; z-index: 1;
+    width: 2rem; height: 2rem; padding: 0; border: 0; background: none; cursor: pointer;
+    color: var(--soft); opacity: .7; transition: opacity .2s, color .2s, transform .2s;
+  }
+  .card-close svg { display: block; width: 1.05rem; height: 1.05rem; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .card-close:hover, .card-close:focus-visible { opacity: 1; color: var(--accent); transform: rotate(8deg); outline: none; }
+
+  /* the card, put away: a slip of paper in the corner */
+  .mini {
+    position: fixed; left: 1rem; bottom: 1rem; z-index: 4;
+    display: grid; gap: .3rem; width: 11rem; padding: .7rem .9rem .75rem;
+    border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer;
+    font: italic 600 1.1rem/1.1 "EB Garamond", Georgia, serif;
+    isolation: isolate; transform: rotate(-4deg); transform-origin: 0 100%;
+    transition: transform .25s ease;
+  }
+  .mini::before {
+    content: ""; position: absolute; inset: 0; z-index: -1;
+    background-color: var(--card); background-image: var(--grain); background-size: 256px 256px; background-blend-mode: multiply;
+    filter: url(#deckle) drop-shadow(0 8px 14px rgba(0,0,0,.3));
+  }
+  [data-time="night"] .mini::before { background-blend-mode: soft-light; }
+  .mini[hidden] { display: none; }
+  .mini:hover, .mini:focus-visible { transform: rotate(-1.5deg) translateY(-3px) scale(1.04); outline: none; }
+  .mini .lines { display: grid; gap: .28rem; }
+  .mini .lines i { display: block; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--soft) 40%, transparent); }
+  .mini .lines i:nth-child(1) { width: 92%; } .mini .lines i:nth-child(2) { width: 70%; } .mini .lines i:nth-child(3) { width: 82%; }
+  .mini.pop { animation: mini-in .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+  @keyframes mini-in { from { transform: rotate(-12deg) scale(.6); opacity: 0; } }
+
+  /* ---------- controls ---------- */
+  .controls { position: fixed; right: 1rem; bottom: 1rem; z-index: 4; display: flex; flex-direction: column; align-items: flex-end; gap: .4rem; }
+  .group { display: flex; gap: .3rem; align-items: center; }
+  .group > span { font-style: italic; font-size: .9rem; color: #fff; opacity: .85; margin-right: .2rem; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
+  .controls button {
+    font: inherit; font-style: italic; font-size: .95rem; cursor: pointer;
+    background: color-mix(in srgb, var(--card) 82%, transparent); color: var(--ink);
+    border: 0; border-radius: 99px; padding: .25rem .85rem; backdrop-filter: blur(4px);
+  }
+  [data-time="night"] .controls button { background: rgba(255,255,255,.14); }
+  .controls button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+
+  @media (min-width: 1800px) and (min-height: 1000px) {
+    body { font-size: 24px; }
+    main { max-width: 860px; }
+  }
+  @media (max-width: 640px) {
+    body { font-size: 17px; }
+    h1 { font-size: 2.1rem; }
+    .card { padding: 1.8rem 1.3rem 1.4rem; }
+    main { padding: 2rem .9rem; }
+    .tiles { gap: .6rem; }
+    .tile b { font-size: .85rem; }
+    .controls { flex-direction: row; left: .5rem; right: .5rem; justify-content: center; flex-wrap: wrap; }
+    .group > span { display: none; }
+    .mini { bottom: 5.4rem; width: 9.5rem; font-size: 1rem; }
+    .card-close { top: .5rem; right: .5rem; }
+  }
+</style>
+</head>
+<body data-style="watercolour" data-time="day">
+
+<!-- small effects for the card only: torn edge, brush mark -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="deckle" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="3" seed="6" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="9" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  <filter id="brush" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".03 .12" numOctaves="3" seed="12" result="w"/>
+    <feDisplacementMap in="SourceGraphic" in2="w" scale="8" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".02 .2" numOctaves="2" seed="19" result="pn"/>
+    <feColorMatrix in="pn" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 0 0 .1" result="pa"/>
+    <feComposite in="shape" in2="pa" operator="in"/>
+  </filter>
+</svg>
+
+<canvas class="scene" id="paint" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<main>
+  <article class="card" id="card">
+    <button class="card-close" type="button" aria-label="Put the card away" title="Put the card away (Esc)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.1 5.6 C8.2 8.4 11.3 11.5 14.8 14.6 M14.6 5.1 C11.6 8.5 8.6 11.4 5.4 14.7"/></svg>
+    </button>
+    <nav>
+      <a href="#" class="active stroke">Home</a>
+      <a href="#">Blog</a>
+      <a href="#">Projects</a>
+    </nav>
+
+    <h1>Jack Darlison</h1>
+    <p>Hey there! I'm a software developer at Barclays, working on a petabyte-scale AWS datamart. I studied Computer Science at Southampton, and away from the keyboard I run, climb and play games.</p>
+
+    <h2 class="stroke" style="--c: var(--h3)">Things to play with</h2>
+    <div class="tiles">
+      <a class="tile" href="#"><canvas data-kind="asteroids" aria-hidden="true"></canvas><b>Asteroids</b></a>
+      <a class="tile" href="#"><canvas data-kind="cells" aria-hidden="true"></canvas><b>Cellular Automaton</b></a>
+      <a class="tile" href="#"><canvas data-kind="orbit" aria-hidden="true"></canvas><b>Temporal Engineer</b></a>
+    </div>
+
+    <div class="sign">
+      <span class="from">— Jack</span>
+      <span class="links"><a href="#">GitHub</a><a href="#">LinkedIn</a></span>
+    </div>
+  </article>
+</main>
+
+<button class="mini" id="mini" type="button" hidden aria-label="Bring the card back" title="Bring the card back (Esc)">
+  <span>Jack Darlison</span>
+  <span class="lines" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
+
+<div class="controls">
+  <div class="group" role="group" aria-label="Place" id="places">
+    <span>place</span>
+  </div>
+  <div class="group" role="group" aria-label="Paint">
+    <span>paint</span>
+    <button data-style="watercolour">watercolour</button>
+    <button data-style="gouache">gouache</button>
+    <button data-style="pencil">pencil</button>
+  </div>
+  <div class="group" role="group" aria-label="Light">
+    <span>light</span>
+    <button data-time="day">day</button>
+    <button data-time="dusk">dusk</button>
+    <button data-time="night">night</button>
+  </div>
+</div>
+
+<script src="scene.js"></script>
+<script src="places/schneeberg.js"></script>
+<script src="places/barracuda.js"></script>
+<script src="places/naxos.js"></script>
+<script src="paint.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { Painting, readPalette, paintTile } = window.LivingPaint;
+  const body = document.body;
+
+  // paper grain: random specks at the screen's own resolution
+  {
+    const dpr = Math.min(2, devicePixelRatio || 1), n = Math.round(256 * dpr);
+    const g = document.createElement('canvas'); g.width = g.height = n;
+    const x = g.getContext('2d'), img = x.createImageData(n, n), d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      // mostly near white, with the odd darker fleck: multiplied, it barely darkens
+      const v = Math.random() < .12 ? 205 + Math.random() * 35 : 238 + Math.random() * 17;
+      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+    }
+    x.putImageData(img, 0, 0);
+    document.documentElement.style.setProperty('--grain', `url(${g.toDataURL()})`);
+  }
+
+  const painting = new Painting(document.getElementById('paint'));
+  const tiles = [...document.querySelectorAll('.tile canvas')];
+  const repaintTiles = () => { const pal = readPalette(body, body.dataset.style); tiles.forEach(t => paintTile(t, t.dataset.kind, pal, body.dataset.style)); };
+
+  function set(key, value) {
+    body.dataset[key] = value;
+    document.querySelectorAll(`.controls [data-${key}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[key] === value));
+    if (key === 'style') { localStorage.setItem('paint', value); painting.setMedium(value); }
+    if (key === 'place') { localStorage.setItem('place', value); painting.setPlace(value); return; }
+    painting.setPalette(readPalette(body, body.dataset.style), key === 'time');
+    repaintTiles();
+  }
+
+  const h = new Date().getHours();
+  body.dataset.time = h >= 20 || h < 6 ? 'night' : h >= 17 ? 'dusk' : 'day';
+  // one button per registered place
+  const placeGroup = document.getElementById('places');
+  for (const [id, def] of Object.entries(window.Scene.places)) {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.place = id; b.textContent = def.name.toLowerCase();
+    placeGroup.appendChild(b);
+  }
+  const savedPlace = localStorage.getItem('place');
+  body.dataset.place = window.Scene.places[savedPlace] ? savedPlace : Object.keys(window.Scene.places)[0];
+  painting.place = body.dataset.place;
+  document.querySelectorAll('.controls [data-place]').forEach(b => b.setAttribute('aria-pressed', b.dataset.place === body.dataset.place));
+
+  const saved = localStorage.getItem('paint');
+  body.dataset.style = ['watercolour', 'gouache', 'pencil'].includes(saved) ? saved : 'watercolour';
+  painting.medium = body.dataset.style;
+  painting.setPalette(readPalette(body, body.dataset.style));
+  set('time', body.dataset.time); set('style', body.dataset.style);
+  painting.resize();
+
+  document.querySelectorAll('.controls button').forEach(b => b.addEventListener('click', () =>
+    b.dataset.place ? set('place', b.dataset.place) : b.dataset.style ? set('style', b.dataset.style) : set('time', b.dataset.time)));
+
+  let rt;
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { painting.resize(); repaintTiles(); }, 200); });
+  document.fonts && document.fonts.ready.then(repaintTiles);
+
+  // the loop; it rests while the tab is hidden
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!document.hidden) painting.frame(dt);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  window.__painting = painting;
+
+  // ---- put the card away to see the picture, and bring it back ----
+  const card = document.getElementById('card'), mini = document.getElementById('mini');
+  const closeBtn = card.querySelector('.card-close');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches || !card.animate;
+  let busy = false;
+
+  // where the card would have to go to sit exactly on the slip
+  function towardsMini() {
+    const wasHidden = mini.hidden;
+    mini.hidden = false; mini.style.visibility = 'hidden';
+    const m = mini.getBoundingClientRect();
+    mini.style.visibility = ''; mini.hidden = wasHidden;
+    const r = card.getBoundingClientRect();
+    const dx = m.left + m.width / 2 - (r.left + r.width / 2), dy = m.top + m.height / 2 - (r.top + r.height / 2);
+    return `translate(${dx}px, ${dy}px) rotate(-10deg) scale(${(m.width / r.width).toFixed(3)})`;
+  }
+
+  function putAway() {
+    if (busy || card.classList.contains('closed')) return;
+    const done = () => {
+      card.classList.add('closed'); card.inert = true;
+      mini.hidden = false; mini.classList.remove('pop'); void mini.offsetWidth; mini.classList.add('pop');
+      mini.focus({ preventScroll: true }); busy = false;
+    };
+    if (still) return done();
+    busy = true;
+    card.animate([
+      { transform: 'none', opacity: 1 },
+      { opacity: 1, offset: .6 },
+      { transform: towardsMini(), opacity: 0 },
+    ], { duration: 650, easing: 'cubic-bezier(.55, 0, .7, .4)' }).finished.then(done);
+  }
+
+  function bringBack() {
+    if (busy || !card.classList.contains('closed')) return;
+    const from = towardsMini();
+    mini.hidden = true;
+    card.classList.remove('closed'); card.inert = false;
+    const done = () => { closeBtn.focus({ preventScroll: true }); busy = false; };
+    if (still) return done();
+    busy = true;
+    card.animate([
+      { transform: from, opacity: 0 },
+      { opacity: 1, offset: .3 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 600, easing: 'cubic-bezier(.2, .9, .3, 1.05)' }).finished.then(done);
+  }
+
+  closeBtn.addEventListener('click', putAway);
+  mini.addEventListener('click', bringBack);
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented) return;
+    card.classList.contains('closed') ? bringBack() : putAway();
+  });
+})();
+</script>
+</body>
+</html>

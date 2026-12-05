@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option 2 · Painted Hills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  /* palettes: each time of day swaps these */
+  :root, [data-time="day"] {
+    --sky-top: #9cc3d5; --sky-bot: #f1e3c2; --sun: #fff1c9;
+    --h1: #b9c9b0; --h2: #8fae8b; --h3: #5f8a63; --h4: #3e6a4a; --h5: #2a4a36;
+    --card: #fbf6ea; --ink: #2b2b25; --soft: #6a6a5c; --accent: #3e6a4a; --warm: #c0693f;
+  }
+  [data-time="dusk"] {
+    --sky-top: #5a5a8c; --sky-bot: #f0a77a; --sun: #ffd39a;
+    --h1: #b98a8f; --h2: #8a6a80; --h3: #5e4d6b; --h4: #3e3552; --h5: #262238;
+    --card: #fbf1e6; --ink: #2d2530; --soft: #6e6070; --accent: #6b4a7a; --warm: #d0703f;
+  }
+  [data-time="night"] {
+    --sky-top: #0f1a2e; --sky-bot: #2e3f5c; --sun: #e9edf5;
+    --h1: #3a4a62; --h2: #2c3b52; --h3: #212d42; --h4: #172133; --h5: #0e1624;
+    --card: #1c2433; --ink: #e6e2d6; --soft: #a0a6b2; --accent: #9cc4a4; --warm: #e0a86a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: "EB Garamond", Georgia, serif; font-size: 20px; line-height: 1.6;
+    color: var(--ink);
+    background: var(--h5);
+    transition: background .8s;
+  }
+  .scene { position: fixed; inset: 0; z-index: 0; }
+  .scene svg { width: 100%; height: 100%; display: block; }
+  .scene stop, .scene path, .scene circle { transition: fill .8s, stop-color .8s; }
+  .grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .22; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  main { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; padding: 22vh 1.25rem 4rem; }
+
+  .card {
+    background: var(--card); border-radius: 6px; padding: 2.5rem 2.75rem 2rem;
+    box-shadow: 0 30px 60px -25px rgba(0,0,0,.45), 0 2px 0 rgba(0,0,0,.05);
+    transition: background .8s, color .8s;
+  }
+  nav { display: flex; gap: 1.5rem; font-size: .95rem; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 1.75rem; }
+  nav a { color: var(--soft); text-decoration: none; padding-bottom: 2px; }
+  nav a.active { color: var(--accent); border-bottom: 2px solid var(--accent); }
+  nav a:hover { color: var(--accent); }
+  h1 { font-weight: 600; font-size: 2.6rem; margin: 0; line-height: 1.1; }
+  .tagline { font-style: italic; color: var(--soft); margin: .25rem 0 1.5rem; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--warm); }
+  p { margin: 0 0 1rem; }
+  h2 { font-weight: 600; font-size: 1.3rem; margin: 2rem 0 .5rem; }
+  .list { list-style: none; padding: 0; margin: 0; }
+  .list li { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem 0; border-bottom: 1px solid color-mix(in srgb, var(--soft) 25%, transparent); }
+  .list a { text-decoration: none; color: var(--ink); }
+  .list a:hover { color: var(--accent); }
+  .list span { color: var(--soft); font-style: italic; white-space: nowrap; }
+  .links { display: flex; gap: 1.25rem; margin-top: 2rem; font-style: italic; }
+
+  .controls {
+    position: fixed; right: 1rem; bottom: 1rem; z-index: 3;
+    display: flex; gap: .4rem; font-family: "EB Garamond", serif;
+  }
+  .controls button {
+    font: inherit; font-style: italic; font-size: 1rem; cursor: pointer;
+    background: color-mix(in srgb, var(--card) 80%, transparent); color: var(--ink);
+    border: 0; border-radius: 99px; padding: .3rem .9rem; backdrop-filter: blur(4px);
+  }
+  .controls button[aria-pressed="true"] { background: var(--accent); color: var(--card); }
+  @media (max-width: 640px) { .card { padding: 1.75rem 1.4rem; } main { padding-top: 14vh; } }
+</style>
+</head>
+<body data-time="day">
+
+<div class="scene" aria-hidden="true">
+  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--sky-top)"/>
+        <stop offset="1" style="stop-color:var(--sky-bot)"/>
+      </linearGradient>
+      <!-- painterly edges: wobble the shapes a little -->
+      <filter id="paint" x="-5%" y="-5%" width="110%" height="110%">
+        <feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="7" result="t"/>
+        <feDisplacementMap in="SourceGraphic" in2="t" scale="18"/>
+      </filter>
+      <filter id="soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="30"/></filter>
+    </defs>
+    <rect width="1600" height="1000" fill="url(#sky)"/>
+    <circle cx="1180" cy="300" r="140" style="fill:var(--sun)" opacity=".35" filter="url(#soft)"/>
+    <circle cx="1180" cy="300" r="62" style="fill:var(--sun)"/>
+    <g filter="url(#paint)">
+      <!-- far crag (for the climber) -->
+      <path style="fill:var(--h1)" d="M0 560 L180 470 L300 500 L460 360 L540 400 L620 330 L760 470 L900 430 L1040 500 L1200 420 L1380 480 L1600 410 L1600 1100 L0 1100Z"/>
+      <path style="fill:var(--h2)" d="M0 620 C200 560 380 600 560 560 C760 520 900 600 1100 570 C1300 540 1450 590 1600 560 L1600 1100 L0 1100Z"/>
+      <path style="fill:var(--h3)" d="M0 700 C240 650 420 700 640 670 C860 640 1000 700 1240 680 C1400 665 1500 690 1600 680 L1600 1100 L0 1100Z"/>
+      <!-- pines -->
+      <g style="fill:var(--h4)">
+        <path d="M120 720 l22 -80 l22 80z M170 730 l18 -64 l18 64z M1380 700 l24 -90 l24 90z M1430 712 l18 -60 l18 60z M1460 718 l14 -46 l14 46z"/>
+      </g>
+      <path style="fill:var(--h4)" d="M0 790 C260 740 520 800 800 770 C1080 740 1300 800 1600 760 L1600 1100 L0 1100Z"/>
+      <path style="fill:var(--h5)" d="M0 880 C300 840 600 890 900 860 C1200 830 1400 880 1600 850 L1600 1100 L0 1100Z"/>
+    </g>
+  </svg>
+</div>
+<div class="grain"></div>
+
+<main>
+  <article class="card">
+    <nav>
+      <a href="#" class="active">Home</a>
+      <a href="#">Blog</a>
+      <a href="#">Projects</a>
+    </nav>
+
+    <h1>Jack Darlison</h1>
+    <p class="tagline">Software, running, and the odd climb.</p>
+
+    <p>Hey there! I'm a software developer at Barclays, working on a petabyte-scale AWS datamart and on making my team's tools nicer to use. Before that I built full-stack services with Spring, Kafka and React.</p>
+    <p>I hold a first-class MEng in Computer Science from Southampton, where I built deep learning models, designed programming languages, and analysed financial models.</p>
+
+    <h2>Lately written</h2>
+    <ul class="list">
+      <li><a href="#">Example post</a><span>Dec 2024</span></li>
+      <li><a href="#">Writing a cellular automaton in Rust</a><span>Nov 2024</span></li>
+    </ul>
+
+    <h2>Things to play with</h2>
+    <ul class="list">
+      <li><a href="#">Asteroids</a><span>arcade classic</span></li>
+      <li><a href="#">Cellular Automaton</a><span>simulation</span></li>
+      <li><a href="#">Temporal Engineer</a><span>game jam</span></li>
+    </ul>
+
+    <div class="links"><a href="#">GitHub</a><a href="#">LinkedIn</a></div>
+  </article>
+</main>
+
+<div class="controls" role="group" aria-label="Time of day">
+  <button data-set="day" aria-pressed="true">day</button>
+  <button data-set="dusk" aria-pressed="false">dusk</button>
+  <button data-set="night" aria-pressed="false">night</button>
+</div>
+
+<script>
+  // Pick a starting time from the clock, then let the buttons change it.
+  const btns = document.querySelectorAll('.controls button');
+  function set(t) {
+    document.body.dataset.time = t;
+    btns.forEach(b => b.setAttribute('aria-pressed', b.dataset.set === t));
+  }
+  const h = new Date().getHours();
+  set(h >= 20 || h < 6 ? 'night' : h >= 17 ? 'dusk' : 'day');
+  btns.forEach(b => b.addEventListener('click', () => set(b.dataset.set)));
+</script>
+</body>
+</html>

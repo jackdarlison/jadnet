@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Option 3 · Linocut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* three inks on cream paper, like a hand-pulled print */
+  :root { --paper: #f2ead7; --green: #1f4d3a; --rust: #c4532d; --sand: #e3c98f; --ink: #1b1d1a; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Work Sans", system-ui, sans-serif; font-size: 17px; line-height: 1.65;
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 0 1.25rem; }
+
+  .hero { position: relative; background: var(--green); color: var(--paper); overflow: hidden; }
+  .hero svg.print { display: block; width: 100%; height: auto; }
+  .hero nav { position: absolute; top: 1.25rem; left: 0; right: 0; }
+  .hero nav .wrap { display: flex; justify-content: space-between; align-items: center; }
+  .mark { font-family: "DM Serif Display", serif; font-size: 1.5rem; color: var(--paper); text-decoration: none; }
+  .hero nav ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
+  .hero nav a { color: var(--paper); text-decoration: none; font-weight: 500; font-size: .95rem; }
+  .hero nav a:hover, .hero nav a.active { color: var(--sand); }
+  .hero h1 {
+    position: absolute; left: 0; right: 0; top: 30%;
+    font-family: "DM Serif Display", serif; font-weight: 400;
+    font-size: clamp(2.5rem, 8vw, 5.5rem); line-height: 1; margin: 0; color: var(--paper);
+  }
+
+  section { padding: 3rem 0 0; }
+  h2 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 2rem; margin: 0 0 1rem; color: var(--green); display: flex; align-items: center; gap: .75rem; }
+  h2::after { content: ""; flex: 1; height: 3px; background: var(--green); border-radius: 2px; }
+  p { margin: 0 0 1rem; max-width: 62ch; }
+  a { color: var(--rust); font-weight: 500; text-underline-offset: 3px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1.25rem; }
+  .block {
+    display: block; text-decoration: none; color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 4px; background: var(--paper);
+    box-shadow: 6px 6px 0 var(--green);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .block:hover { transform: translate(-3px, -3px); box-shadow: 9px 9px 0 var(--rust); }
+  .block svg { display: block; width: 100%; height: 110px; border-bottom: 3px solid var(--ink); }
+  .block div { padding: .8rem 1rem 1rem; }
+  .block b { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 1.35rem; display: block; }
+  .block small { color: #555; }
+
+  .posts { list-style: none; padding: 0; margin: 0; }
+  .posts li { display: flex; gap: 1rem; align-items: baseline; padding: .8rem 0; border-bottom: 2px dotted var(--green); }
+  .posts time { font-size: .85rem; font-weight: 600; color: var(--paper); background: var(--rust); padding: .05rem .5rem; border-radius: 3px; white-space: nowrap; }
+  .posts a { color: var(--ink); text-decoration: none; font-weight: 600; font-size: 1.1rem; }
+  .posts a:hover { color: var(--rust); }
+
+  footer { margin-top: 4rem; background: var(--ink); color: var(--paper); padding: 1.5rem 0; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }
+  footer a { color: var(--sand); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <!-- carved edge: shapes look cut by hand -->
+  <filter id="cut"><feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="2"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter>
+</svg>
+
+<header class="hero">
+  <svg class="print" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <rect width="1200" height="520" fill="#1f4d3a"/>
+    <g filter="url(#cut)">
+      <g transform="translate(20 70)"><circle cx="930" cy="150" r="70" fill="#e3c98f"/>
+      <!-- sun rays, carved lines -->
+      <g stroke="#e3c98f" stroke-width="5" stroke-linecap="round">
+        <path d="M930 50v-25M1010 80l18-18M1040 150h25M850 80l-18-18M820 150h-25"/>
+      </g></g>
+      <path fill="#c4532d" d="M0 380 L160 260 L240 300 L400 170 L520 280 L600 240 L760 360 L900 300 L1060 380 L1200 320 L1200 520 L0 520Z"/>
+      <!-- snow caps / carved highlights -->
+      <path fill="#f2ead7" d="M400 170 L440 205 L420 200 L405 215 L385 198 L365 202Z"/>
+      <path fill="#f2ead7" d="M160 260 L188 281 L172 279 L160 290 L145 280 L132 282Z"/>
+      <path fill="#163a2b" d="M0 430 C200 380 380 430 600 400 C820 370 1000 430 1200 400 L1200 520 L0 520Z"/>
+      <!-- carved hatch lines on near hill -->
+      <g stroke="#1f4d3a" stroke-width="3" stroke-linecap="round" opacity=".9">
+        <path d="M80 450 q40 -8 80 0 M260 440 q40 -8 80 0 M700 430 q40 -8 80 0 M920 445 q40 -8 80 0 M480 470 q40 -8 80 0"/>
+      </g>
+      <g fill="#0f2a1f">
+        <path d="M1040 440 l26 -100 l26 100z M1090 450 l20 -78 l20 78z M60 455 l22 -84 l22 84z"/>
+      </g>
+    </g>
+  </svg>
+  <nav>
+    <div class="wrap">
+      <a class="mark" href="#">JD</a>
+      <ul><li><a class="active" href="#">Home</a></li><li><a href="#">Blog</a></li><li><a href="#">Projects</a></li></ul>
+    </div>
+  </nav>
+  <h1><div class="wrap">Jack<br>Darlison</div></h1>
+</header>
+
+<main class="wrap">
+  <section>
+    <h2>Hello</h2>
+    <p>I'm a software developer at Barclays, working on a petabyte-scale AWS datamart and making my team's tools nicer to use. Before that I built full-stack services with Spring, Kafka and React.</p>
+    <p>I hold a first-class MEng in Computer Science from Southampton. Outside work I run, climb and play games. Typical, I know.</p>
+  </section>
+
+  <section>
+    <h2>Projects</h2>
+    <div class="grid">
+      <a class="block" href="#">
+        <svg viewBox="0 0 230 110" preserveAspectRatio="xMidYMid slice"><rect width="230" height="110" fill="#1b1d1a"/><g filter="url(#cut)"><circle cx="60" cy="55" r="26" fill="none" stroke="#e3c98f" stroke-width="4"/><circle cx="170" cy="35" r="12" fill="none" stroke="#e3c98f" stroke-width="4"/><path d="M115 80 l12 -22 l12 22z" fill="#c4532d"/></g></svg>
+        <div><b>Asteroids</b><small>My take on the arcade classic</small></div>
+      </a>
+      <a class="block" href="#">
+        <svg viewBox="0 0 230 110" preserveAspectRatio="xMidYMid slice"><rect width="230" height="110" fill="#1f4d3a"/><g filter="url(#cut)"><g fill="#e3c98f"><rect x="40" y="30" width="14" height="14"/><rect x="54" y="44" width="14" height="14"/><rect x="26" y="58" width="14" height="14"/><rect x="40" y="58" width="14" height="14"/><rect x="54" y="58" width="14" height="14"/></g><g fill="#c4532d"><rect x="140" y="40" width="14" height="14"/><rect x="154" y="40" width="14" height="14"/><rect x="168" y="40" width="14" height="14"/></g></g></svg>
+        <div><b>Cellular Automaton</b><small>Configurable life-like rules</small></div>
+      </a>
+      <a class="block" href="#">
+        <svg viewBox="0 0 230 110" preserveAspectRatio="xMidYMid slice"><rect width="230" height="110" fill="#c4532d"/><g filter="url(#cut)"><circle cx="115" cy="55" r="32" fill="none" stroke="#f2ead7" stroke-width="4" stroke-dasharray="8 8"/><circle cx="115" cy="55" r="10" fill="#f2ead7"/></g></svg>
+        <div><b>Temporal Engineer</b><small>48 hour game jam</small></div>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Writing</h2>
+    <ul class="posts">
+      <li><time>12.12.24</time><a href="#">Example post</a></li>
+      <li><time>02.11.24</time><a href="#">Writing a cellular automaton in Rust</a></li>
+      <li><time>18.09.24</time><a href="#">Notes from a 48 hour game jam</a></li>
+    </ul>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Jack Darlison</span><span><a href="#">GitHub</a> · <a href="#">LinkedIn</a></span></div></footer>
+</body>
+</html>
