@@ -5,3 +5,12 @@
 /mockups/living/places/*/
 
 *.tar.gz
+
+# Node / Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/playwright/.cache/
+
+# Built by `npm run css` (and in the dockerfile)
+/static/main.css

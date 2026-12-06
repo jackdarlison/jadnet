@@ -1,2 +1,5 @@
 target/
 *.tar.gz
+node_modules/
+test-results/
+playwright-report/

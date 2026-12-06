@@ -15,7 +15,7 @@ COPY src/ src/
 COPY templates/ templates/
 
 # Force update modification times to make cargo rebuild them
-RUN touch -a -m ./src/main.rs
+RUN touch -a -m ./src/main.rs ./src/lib.rs
 
 RUN cargo build --release
 
