@@ -27,9 +27,6 @@ services:
       caddy.reverse_proxy: "{{upstreams 80}}"
     environment:
       - WEBSITE_LOG_LEVEL=${WEBSITE_LOG_LEVEL}
-      - WEBSITE_ADMIN_KEY=${WEBSITE_ADMIN_KEY}
-    volumes:
-      - ./content:/content
     restart: unless-stopped
 
 networks:

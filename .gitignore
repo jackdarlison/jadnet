@@ -1,8 +1,7 @@
 /target
 .env
 
-/content
-!/content/example
-
 # reference photos for the painted places
 /mockups/living/places/*/
+
+*.tar.gz
