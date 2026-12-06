@@ -30,13 +30,23 @@ RUN npm install tailwindcss @tailwindcss/cli @tailwindcss/typography daisyui
 COPY templates/ templates/
 COPY app.css .
 
-RUN npx @tailwindcss/cli -i app.css -o main.css
+RUN npx @tailwindcss/cli -i app.css -o main.css --minify
+
+# Precompress static assets so the server can send .br/.gz variants without compressing per request
+FROM debian:bookworm-slim AS assets
+
+RUN apt-get update && apt-get install -y --no-install-recommends brotli && rm -rf /var/lib/apt/lists/*
+
+COPY static/ static/
+COPY --from=css app/main.css static/main.css
+
+RUN find static -type f \( -name '*.wasm' -o -name '*.js' -o -name '*.css' \) \
+    -exec gzip -k -9 {} \; -exec brotli -k -q 11 {} \;
 
 # Deploy the application
 FROM ubuntu:24.04
 
-COPY static/ static/
-COPY --from=css app/main.css static/main.css
+COPY --from=assets static/ static/
 COPY --from=builder target/release/jadnet .
 
 EXPOSE 80

@@ -36,7 +36,7 @@ impl IntoResponse for AppError {
         };
 
         if let Ok(r) = template.render() {
-            Html(r).into_response()
+            (status, Html(r)).into_response()
         } else {
             (StatusCode::INTERNAL_SERVER_ERROR, "Something went wrong").into_response()
         }
